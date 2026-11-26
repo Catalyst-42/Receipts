@@ -14,10 +14,10 @@ router = APIRouter(prefix="/receipts", tags=["Receipts"])
 
 @router.get("/stats", response_model=ReceiptsStats)
 async def get_receipts_stats(
-    receipt_service: ReceiptsService = Depends(get_receipts_service),
+    receipts_service: ReceiptsService = Depends(get_receipts_service),
 ) -> ReceiptsStats:
     """Returns statistics for receipt records."""
-    return await receipt_service.get_stats()
+    return await receipts_service.get_stats()
 
 
 @router.get(
@@ -30,10 +30,10 @@ async def get_receipts_stats(
 )
 async def get_receipt_by_fiscal_fields(
     request: Annotated[FiscalFields, Query()],
-    receipt_service: ReceiptsService = Depends(get_receipts_service),
+    receipts_service: ReceiptsService = Depends(get_receipts_service),
 ) -> Receipt:
     """Returns full recepie info by fiscal data"""
-    return await receipt_service.get_by_fiscal_fields(request)
+    return await receipts_service.get_by_fiscal_fields(request)
 
 
 @router.get(
@@ -45,10 +45,10 @@ async def get_receipt_by_fiscal_fields(
 )
 async def get_receipt_by_id(
     request: Annotated[ReceiptId, Path()],
-    receipt_service: ReceiptsService = Depends(get_receipts_service),
+    receipts_service: ReceiptsService = Depends(get_receipts_service),
 ) -> ItemList:
     """Returns items of receipt by receipt unique id"""
-    return await receipt_service.get_items(request.receipt_id)
+    return await receipts_service.get_items(request.receipt_id)
 
 
 @router.get(
@@ -60,7 +60,7 @@ async def get_receipt_by_id(
 )
 async def get_receipt_by_id(
     request: Annotated[ReceiptId, Path()],
-    receipt_service: ReceiptsService = Depends(get_receipts_service),
+    receipts_service: ReceiptsService = Depends(get_receipts_service),
 ) -> Receipt:
     """Returns receipt info by its unique id"""
-    return await receipt_service.get_by_id(request.receipt_id)
+    return await receipts_service.get_by_id(request.receipt_id)

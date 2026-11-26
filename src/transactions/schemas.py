@@ -1,8 +1,44 @@
 from decimal import Decimal
+from datetime import datetime
 
 from pydantic import UUID7, BaseModel, ConfigDict, Field
 
 from src.transactions.enums import TransactionType
+
+
+class TransactionId(BaseModel):
+    transaction_id: UUID7 = Field(
+        example="01a09461-b7bd-772c-89b6-1f32a30698d4",
+        description="Unique identifier for the transaction",
+    )
+
+
+class TransactionRequest(BaseModel):
+    receipt_id: UUID7 | None = Field(
+        default=None,
+        example=None,
+        description="Reference to the fiscal receipt associated with this transaction",
+    )
+    occurred_at: datetime = Field(
+        example=datetime(2026, 7, 16, 13, 42),
+        description="Date and time when transaction occured"
+    )
+    total: Decimal = Field(
+        example=100.00,
+        description="Total amount for transaction",
+        max_digits=15,
+        decimal_places=2,
+        gt=0,
+    )
+    type: TransactionType = Field(
+        example=TransactionType.OUTCOME,
+        description="Transaction type by money flow",
+    )
+    note: str | None = Field(
+        default=None,
+        example="Ларёчный чебурек",
+        description="Transaction type by money flow",
+    )
 
 
 class Transaction(BaseModel):
@@ -20,6 +56,10 @@ class Transaction(BaseModel):
         default=None,
         example=None,
         description="Reference to the fiscal receipt associated with this transaction",
+    )
+    occurred_at: datetime = Field(
+        example=datetime(2026, 7, 16, 13, 42),
+        description="Date and time when transaction occured"
     )
     total: Decimal = Field(
         example=100.00,

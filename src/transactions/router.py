@@ -1,0 +1,46 @@
+from typing import Annotated
+
+from fastapi import Depends, Path, Query
+from fastapi.routing import APIRouter
+
+from src.core.schemas import ErrorResponse
+from src.transactions.dependencies import get_transactions_service
+from src.transactions.schemas import Transaction, TransactionId, TransactionRequest
+from src.transactions.service import TransactionsService
+from src.users.dependencies import get_user
+from src.users.schemas import User
+
+router = APIRouter(prefix="/transactions", tags=["Transactions"])
+
+
+@router.get(
+    "/{transaction_id}",
+    response_model=Transaction,
+    responses={404: {"model": ErrorResponse, "description": "Transaction not found"}},
+)
+async def get_transaction_by_id(
+    request: Annotated[TransactionId, Path()],
+    transactions_service: TransactionsService = Depends(get_transactions_service),
+) -> Transaction:
+    """Returns transaction info by its unique id"""
+    return await transactions_service.get_by_id(request.transaction_id)
+
+
+@router.post(
+    "/",
+    response_model=Transaction,
+)
+async def create_transaction(
+    request: Annotated[TransactionRequest, Query()],
+    user: User = Depends(get_user),
+    transactions_service: TransactionsService = Depends(get_transactions_service),
+) -> Transaction:
+    """Creates new transaction with or without a receipt"""
+    return await transactions_service.create(
+        user.id,
+        request.receipt_id,
+        request.occurred_at,
+        request.total,
+        request.type,
+        request.note,
+    )

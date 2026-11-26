@@ -1,14 +1,11 @@
-from datetime import datetime
 from decimal import Decimal
-from typing import Sequence
-from unittest import result
+from datetime import datetime
 
 from pydantic import UUID7
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.receipts.model import ReceiptsOrm
-from src.receipts.schemas import ReceiptsStats
 from src.transactions.enums import TransactionType
 from src.transactions.model import TransactionsOrm
 
@@ -16,6 +13,12 @@ from src.transactions.model import TransactionsOrm
 class TransactionsDao:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    def build_query(self) -> Select:
+        return select(TransactionsOrm)
+
+    def build_query_by_owner(self, owner_id: UUID7) -> Select:
+        return select(ReceiptsOrm).where(ReceiptsOrm.owner_id == owner_id)
 
     async def get_by_id(self, transaction_id: UUID7) -> TransactionsOrm:
         stmt = select(TransactionsOrm).where(TransactionsOrm.id == transaction_id)
@@ -26,7 +29,8 @@ class TransactionsDao:
     async def create(
         self,
         owner_id: UUID7,
-        receipt_id: UUID7,
+        receipt_id: UUID7 | None,
+        occurred_at: datetime,
         total: Decimal,
         type: TransactionType,
         note: str | None = None,
@@ -34,6 +38,7 @@ class TransactionsDao:
         result = TransactionsOrm(
             owner_id=owner_id,
             receipt_id=receipt_id,
+            occurred_at=occurred_at,
             total=total,
             type=type,
             note=note,

@@ -1,8 +1,8 @@
 """Transactions
 
-Revision ID: 7ca01f0c904d
+Revision ID: 9477a727009c
 Revises: b2515debe849
-Create Date: 2026-11-18 23:26:59.975624
+Create Date: 2026-11-26 23:39:09.326135
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '7ca01f0c904d'
+revision: str = '9477a727009c'
 down_revision: Union[str, Sequence[str], None] = 'b2515debe849'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -24,7 +24,8 @@ def upgrade() -> None:
     op.create_table('transactions',
     sa.Column('id', sa.UUID(), nullable=False, comment='Unique identifier for the receipt'),
     sa.Column('owner_id', sa.UUID(), nullable=False, comment='Reference to a user that owns this receipt registry'),
-    sa.Column('receipt_id', sa.UUID(), nullable=False, comment='Reference to fiscal receipt'),
+    sa.Column('receipt_id', sa.UUID(), nullable=True, comment='Reference to fiscal receipt'),
+    sa.Column('occurred_at', sa.DateTime(), nullable=False, comment='Date and time when transaction occured'),
     sa.Column('total', sa.Numeric(precision=15, scale=2), nullable=False, comment='Total amount for transaction'),
     sa.Column('type', sa.Enum('income', 'outcome', name='type', native_enum=False, create_constraint=True), nullable=False, comment='Transaction type by money flow'),
     sa.Column('note', sa.String(), nullable=True, comment='A note for a transaction registry'),

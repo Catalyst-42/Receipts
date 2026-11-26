@@ -26,6 +26,7 @@ from src.retailers.router import router as retailers_router
 from src.shops.admin_router import router as shops_admin_router
 from src.shops.router import router as shops_router
 from src.users.router import router as users_router
+from src.transactions.router import router as transactions_router
 
 app = FastAPI(title=settings.app_name, version="1.0.0")
 add_pagination(app)
@@ -70,6 +71,9 @@ app.include_router(crpt_router)
 # Receipts
 app.include_router(receipts_router)
 app.include_router(items_router)
+
+# Transactions
+app.include_router(transactions_router)
 
 # Retailers
 app.include_router(retailers_router)

@@ -1,9 +1,10 @@
 from decimal import Decimal
+from datetime import datetime as Datetime
 from typing import TYPE_CHECKING
 from uuid import uuid7
 
 from pydantic import UUID7
-from sqlalchemy import Enum, ForeignKey, Numeric, String
+from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -35,10 +36,15 @@ class TransactionsOrm(Base):
         UUID(as_uuid=True),
         ForeignKey("receipts.id", ondelete="CASCADE"),
         unique=True,
-        nullable=False,
+        nullable=True,
         comment="Reference to fiscal receipt",
     )
 
+    occurred_at: Mapped[Datetime] = mapped_column(
+        DateTime,
+        nullable=False,
+        comment="Date and time when transaction occured",
+    )
     total: Mapped[Decimal] = mapped_column(
         Numeric(precision=15, scale=2),
         nullable=False,

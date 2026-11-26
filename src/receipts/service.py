@@ -79,6 +79,7 @@ class ReceiptsService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Receipt with id {receipt_id} was not found",
             )
+
         return ItemList(items=[Item.model_validate(item) for item in result.items])
 
     @transactional
