@@ -28,7 +28,7 @@ def upgrade() -> None:
     sa.Column('occurred_at', sa.DateTime(), nullable=False, comment='Date and time when transaction occured'),
     sa.Column('total', sa.Numeric(precision=15, scale=2), nullable=False, comment='Total amount for transaction'),
     sa.Column('type', sa.Enum('income', 'outcome', name='type', native_enum=False, create_constraint=True), nullable=False, comment='Transaction type by money flow'),
-    sa.Column('note', sa.String(), nullable=True, comment='A note for a transaction registry'),
+    sa.Column('note', sa.String(), nullable=True, comment='User note about transaction'),
     sa.ForeignKeyConstraint(['owner_id'], ['users.id'], name=op.f('fk_transactions_owner_id_users'), ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['receipt_id'], ['receipts.id'], name=op.f('fk_transactions_receipt_id_receipts'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_transactions')),

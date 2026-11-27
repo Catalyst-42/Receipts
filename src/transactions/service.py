@@ -11,7 +11,7 @@ from src.core.transactional import transactional
 from src.transactions.dao import TransactionsDao
 from src.transactions.enums import TransactionType
 from src.transactions.filters import TransactionsFilters
-from src.transactions.schemas import Transaction
+from src.transactions.schemas import Transaction, TransactionsStats
 
 
 class TransactionsService:
@@ -35,6 +35,9 @@ class TransactionsService:
             )
 
         return Transaction.model_validate(result)
+
+    async def get_stats(self) -> TransactionsStats:
+        return await self.transactions_dao.get_stats()
 
     @transactional
     async def create(

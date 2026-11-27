@@ -2,12 +2,13 @@ from decimal import Decimal
 from datetime import datetime
 
 from pydantic import UUID7
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.receipts.model import ReceiptsOrm
 from src.transactions.enums import TransactionType
 from src.transactions.model import TransactionsOrm
+from src.transactions.schemas import TransactionsStats
 
 
 class TransactionsDao:
@@ -19,6 +20,26 @@ class TransactionsDao:
 
     def build_query_by_owner(self, owner_id: UUID7) -> Select:
         return select(ReceiptsOrm).where(ReceiptsOrm.owner_id == owner_id)
+
+    async def get_stats(self, base: Select | None = None) -> TransactionsStats:
+        if base is None:
+            base = select(TransactionsOrm)
+
+        subq = base.with_only_columns(
+            TransactionsOrm.id,
+            TransactionsOrm.total,
+        ).subquery()
+
+        stmt = select(
+            func.count(subq.c.id),
+            func.coalesce(func.sum(subq.c.total), 0),
+            func.coalesce(func.avg(subq.c.total), 0),
+        )
+
+        result = await self.db.execute(stmt)
+        count, total, average = result.one()
+        return TransactionsStats(count=count, total=total, average=average)
+
 
     async def get_by_id(self, transaction_id: UUID7) -> TransactionsOrm:
         stmt = select(TransactionsOrm).where(TransactionsOrm.id == transaction_id)

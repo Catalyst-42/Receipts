@@ -66,7 +66,7 @@ class TransactionsOrm(Base):
     note: Mapped[str | None] = mapped_column(
         String,
         nullable=True,
-        comment="A note for a transaction registry",
+        comment="User note about transaction",
     )
 
     # Relations

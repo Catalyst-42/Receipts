@@ -1,9 +1,22 @@
-from decimal import Decimal
 from datetime import datetime
+from decimal import Decimal
 
 from pydantic import UUID7, BaseModel, ConfigDict, Field
 
+from src.core.schemas import Average, Count, Total
 from src.transactions.enums import TransactionType
+
+
+class TransactionsStats(Count, Total, Average):
+    pass
+
+
+class Note(BaseModel):
+    note: str | None = Field(
+        default=None,
+        example="Ларёчный чебурек",
+        description="User note about transaction",
+    )
 
 
 class TransactionId(BaseModel):
@@ -21,7 +34,7 @@ class TransactionRequest(BaseModel):
     )
     occurred_at: datetime = Field(
         example=datetime(2026, 7, 16, 13, 42),
-        description="Date and time when transaction occured"
+        description="Date and time when transaction occured",
     )
     total: Decimal = Field(
         example=100.00,
@@ -37,7 +50,7 @@ class TransactionRequest(BaseModel):
     note: str | None = Field(
         default=None,
         example="Ларёчный чебурек",
-        description="Transaction type by money flow",
+        description="User note about transaction",
     )
 
 
@@ -59,7 +72,7 @@ class Transaction(BaseModel):
     )
     occurred_at: datetime = Field(
         example=datetime(2026, 7, 16, 13, 42),
-        description="Date and time when transaction occured"
+        description="Date and time when transaction occured",
     )
     total: Decimal = Field(
         example=100.00,

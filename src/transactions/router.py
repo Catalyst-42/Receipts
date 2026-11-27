@@ -5,13 +5,19 @@ from fastapi.routing import APIRouter
 
 from src.core.schemas import ErrorResponse
 from src.transactions.dependencies import get_transactions_service
-from src.transactions.schemas import Transaction, TransactionId, TransactionRequest
+from src.transactions.schemas import Transaction, TransactionId, TransactionRequest, TransactionsStats
 from src.transactions.service import TransactionsService
 from src.users.dependencies import get_user
 from src.users.schemas import User
 
 router = APIRouter(prefix="/transactions", tags=["Transactions"])
 
+
+@router.get("/stats", response_model=TransactionsStats)
+async def get_transactions_stats(
+    transactions_service: TransactionsService = Depends(get_transactions_service),
+) -> TransactionsStats:
+    return await transactions_service.get_stats()
 
 @router.get(
     "/{transaction_id}",
