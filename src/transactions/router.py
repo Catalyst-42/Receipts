@@ -35,6 +35,7 @@ async def get_transaction_by_id(
 @router.post(
     "/",
     response_model=Transaction,
+    responses={409: {"model": ErrorResponse, "description": "Receipt already registered for this user"}}
 )
 async def create_transaction(
     request: Annotated[TransactionRequest, Query()],

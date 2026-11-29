@@ -49,6 +49,15 @@ class TransactionsService:
         type: TransactionType,
         note: str | None = None,
     ) -> Transaction:
+        if receipt_id:
+            result = await self.transactions_dao.get_by_owner_id_and_receipt_id(owner_id, receipt_id)
+
+            if result:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Transaction for this user and receipt already exists",
+                )
+
         result = await self.transactions_dao.create(
             owner_id=owner_id,
             receipt_id=receipt_id,

@@ -40,9 +40,19 @@ class TransactionsDao:
         count, total, average = result.one()
         return TransactionsStats(count=count, total=total, average=average)
 
-
-    async def get_by_id(self, transaction_id: UUID7) -> TransactionsOrm:
+    async def get_by_id(self, transaction_id: UUID7) -> TransactionsOrm | None:
         stmt = select(TransactionsOrm).where(TransactionsOrm.id == transaction_id)
+
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_owner_id_and_receipt_id(
+        self, owner_id: UUID7, receipt_id: UUID7
+    ) -> TransactionsDao | None:
+        stmt = select(TransactionsOrm).where(
+            TransactionsOrm.owner_id == owner_id,
+            TransactionsOrm.receipt_id == receipt_id,
+        )
 
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
