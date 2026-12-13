@@ -60,7 +60,6 @@ class TransactionsDao:
     async def create(
         self,
         owner_id: UUID7,
-        receipt_id: UUID7 | None,
         occurred_at: datetime,
         total: Decimal,
         type: TransactionType,
@@ -68,7 +67,6 @@ class TransactionsDao:
     ) -> TransactionsOrm:
         result = TransactionsOrm(
             owner_id=owner_id,
-            receipt_id=receipt_id,
             occurred_at=occurred_at,
             total=total,
             type=type,
@@ -78,3 +76,8 @@ class TransactionsDao:
         self.db.add(result)
         await self.db.flush()
         return result
+
+    async def delete(self, transaction: TransactionsOrm) -> TransactionsOrm:
+        await self.db.delete(transaction)
+        await self.db.flush()
+        return transaction

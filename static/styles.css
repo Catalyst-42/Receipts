@@ -10,3 +10,15 @@ input,
 .form-control {
     touch-action: manipulation;
 }
+
+
+/* Transaction form */
+.transaction-note {
+    min-height: 110px;
+    resize: vertical;
+}
+
+#receiptModeBtn,
+#transactionModeBtn {
+    white-space: normal;
+}

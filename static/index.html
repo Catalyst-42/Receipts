@@ -42,6 +42,17 @@
             </button>
           </div>
 
+          <!-- Entry mode -->
+          <div class="btn-group w-100 mb-3" role="group" aria-label="Способ добавления">
+            <button class="btn btn-primary active" type="button" id="receiptModeBtn" aria-pressed="true">
+              Зарегистрировать чек
+            </button>
+            <button class="btn btn-primary" type="button" id="transactionModeBtn" aria-pressed="false">
+              Добавить транзакцию
+            </button>
+          </div>
+
+          <div id="receiptPanel">
           <!-- Camera -->
           <div id="reader" class="ratio ratio-1x1 border rounded mb-3"
             style="overflow: hidden; position: relative; max-width: 100%; object-fit: cover;"></div>
@@ -74,6 +85,29 @@
           </div>
 
           <div id="result"></div>
+          </div>
+
+          <!-- Transaction form -->
+          <div id="transactionPanel" class="d-none">
+            <form id="transactionForm">
+              <div class="input-group mb-3">
+                <input type="datetime-local" class="form-control" id="transactionDate" required>
+                <button class="btn btn-outline-secondary" type="button" id="transactionNowBtn" title="Установить текущую дату и время" aria-label="Установить текущую дату и время">
+                  <i class="bi bi-clock"></i>
+                </button>
+              </div>
+              <input type="number" class="form-control mb-3" id="transactionTotal" placeholder="Сумма" min="0.01" step="0.01" inputmode="decimal" required>
+              <select class="form-select mb-3" id="transactionType" required>
+                <option value="income">Приход</option>
+                <option value="outcome" selected>Расход</option>
+              </select>
+              <textarea class="form-control mb-3 transaction-note" id="transactionNote" placeholder="Заметка (необязательно)" rows="4"></textarea>
+              <button class="btn btn-primary w-100" type="submit" id="transactionSubmitBtn">
+                Добавить транзакцию
+              </button>
+            </form>
+            <div id="transactionResult" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </div>

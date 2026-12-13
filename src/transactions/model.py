@@ -12,7 +12,6 @@ from src.core.db import Base
 from src.transactions.enums import TransactionType
 
 if TYPE_CHECKING:
-    from src.receipts.model import ReceiptsOrm
     from src.users.model import UsersOrm
 
 
@@ -31,13 +30,6 @@ class TransactionsOrm(Base):
         index=True,
         nullable=False,
         comment="Reference to a user that owns this receipt registry",
-    )
-    receipt_id: Mapped[UUID7 | None] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("receipts.id", ondelete="CASCADE"),
-        unique=True,
-        nullable=True,
-        comment="Reference to fiscal receipt",
     )
 
     occurred_at: Mapped[Datetime] = mapped_column(
@@ -72,10 +64,5 @@ class TransactionsOrm(Base):
     # Relations
     owner: Mapped["UsersOrm"] = relationship(
         "UsersOrm",
-        lazy="selectin",
-    )
-    receipt: Mapped["ReceiptsOrm"] = relationship(
-        "ReceiptsOrm",
-        back_populates="transaction",
         lazy="selectin",
     )

@@ -5,7 +5,12 @@ from fastapi.routing import APIRouter
 
 from src.core.schemas import ErrorResponse
 from src.transactions.dependencies import get_transactions_service
-from src.transactions.schemas import Transaction, TransactionId, TransactionRequest, TransactionsStats
+from src.transactions.schemas import (
+    Transaction,
+    TransactionId,
+    TransactionRequest,
+    TransactionsStats,
+)
 from src.transactions.service import TransactionsService
 from src.users.dependencies import get_user
 from src.users.schemas import User
@@ -18,6 +23,7 @@ async def get_transactions_stats(
     transactions_service: TransactionsService = Depends(get_transactions_service),
 ) -> TransactionsStats:
     return await transactions_service.get_stats()
+
 
 @router.get(
     "/{transaction_id}",
@@ -32,10 +38,28 @@ async def get_transaction_by_id(
     return await transactions_service.get_by_id(request.transaction_id)
 
 
+@router.delete(
+    "/{transaction_id}",
+    response_model=Transaction,
+    responses={404: {"model": ErrorResponse, "description": "Transaction not found"}},
+)
+async def delete_transaction_by_id(
+    request: Annotated[TransactionId, Path()],
+    transactions_service: TransactionsService = Depends(get_transactions_service),
+) -> Transaction:
+    """Deletes and returns transaction by its unique id"""
+    return await transactions_service.delete(request.transaction_id)
+
+
 @router.post(
     "/",
     response_model=Transaction,
-    responses={409: {"model": ErrorResponse, "description": "Receipt already registered for this user"}}
+    responses={
+        409: {
+            "model": ErrorResponse,
+            "description": "Receipt already registered for this user",
+        }
+    },
 )
 async def create_transaction(
     request: Annotated[TransactionRequest, Query()],
@@ -45,7 +69,6 @@ async def create_transaction(
     """Creates new transaction with or without a receipt"""
     return await transactions_service.create(
         user.id,
-        request.receipt_id,
         request.occurred_at,
         request.total,
         request.type,

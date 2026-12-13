@@ -105,7 +105,7 @@ class CrptService:
                 detail=f"Crpt with id {crpt_id} was not found",
             )
 
-        result = self.crpt_dao.delete(result)
+        result = await self.crpt_dao.delete(result)
         return result
 
     async def export(self) -> StreamingResponse:

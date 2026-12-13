@@ -27,11 +27,6 @@ class TransactionId(BaseModel):
 
 
 class TransactionRequest(BaseModel):
-    receipt_id: UUID7 | None = Field(
-        default=None,
-        example=None,
-        description="Reference to the fiscal receipt associated with this transaction",
-    )
     occurred_at: datetime = Field(
         example=datetime(2026, 7, 16, 13, 42),
         description="Date and time when transaction occured",
@@ -65,11 +60,6 @@ class Transaction(BaseModel):
         example="01a09461-4aa4-75e8-ac16-ba64b498fceb",
         description="Reference to the user who owns this transaction",
     )
-    receipt_id: UUID7 | None = Field(
-        default=None,
-        example=None,
-        description="Reference to the fiscal receipt associated with this transaction",
-    )
     occurred_at: datetime = Field(
         example=datetime(2026, 7, 16, 13, 42),
         description="Date and time when transaction occured",
@@ -85,7 +75,7 @@ class Transaction(BaseModel):
         example=TransactionType.OUTCOME,
         description="Transaction type by money flow",
     )
-    note: str = Field(
+    note: str | None = Field(
         example="Ларёчный чебурек",
         description="Transaction type by money flow",
     )

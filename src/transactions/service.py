@@ -1,5 +1,6 @@
 from decimal import Decimal
 from datetime import datetime
+from unittest import result
 
 from fastapi import HTTPException, status
 from fastapi_pagination import Page
@@ -43,28 +44,30 @@ class TransactionsService:
     async def create(
         self,
         owner_id: UUID7,
-        receipt_id: UUID7,
         occurred_at: datetime,
         total: Decimal,
         type: TransactionType,
-        note: str | None = None,
+        note: str | None,
     ) -> Transaction:
-        if receipt_id:
-            result = await self.transactions_dao.get_by_owner_id_and_receipt_id(owner_id, receipt_id)
-
-            if result:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=f"Transaction for this user and receipt already exists",
-                )
-
         result = await self.transactions_dao.create(
             owner_id=owner_id,
-            receipt_id=receipt_id,
             occurred_at=occurred_at,
             total=total,
             type=type,
             note=note,
         )
 
+        return Transaction.model_validate(result)
+
+    @transactional
+    async def delete(self, transaction_id: UUID7) -> Transaction:
+        result = await self.transactions_dao.get_by_id(transaction_id)
+
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Transaction with id {transaction_id} was not found",
+            )
+
+        result = await self.transactions_dao.delete(result)
         return Transaction.model_validate(result)

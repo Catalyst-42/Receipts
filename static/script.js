@@ -632,3 +632,119 @@ authActionBtn.addEventListener('click', () => {
 // Initial render
 setViewMode('camera');
 updateAuthUI();
+
+
+
+// Transaction entry mode
+const receiptModeBtn = document.getElementById('receiptModeBtn');
+const transactionModeBtn = document.getElementById('transactionModeBtn');
+const receiptPanel = document.getElementById('receiptPanel');
+const transactionPanel = document.getElementById('transactionPanel');
+const transactionForm = document.getElementById('transactionForm');
+const transactionDate = document.getElementById('transactionDate');
+const transactionTotal = document.getElementById('transactionTotal');
+const transactionType = document.getElementById('transactionType');
+const transactionNote = document.getElementById('transactionNote');
+const transactionNowBtn = document.getElementById('transactionNowBtn');
+const transactionSubmitBtn = document.getElementById('transactionSubmitBtn');
+const transactionResult = document.getElementById('transactionResult');
+
+function setTransactionDateNow() {
+  const now = new Date();
+  const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  transactionDate.value = localDate.toISOString().slice(0, 16);
+}
+
+function showTransactionMessage(type, title, message = '') {
+  const alert = document.createElement('div');
+  alert.className = `alert alert-${type} mt-3 mb-0`;
+
+  const heading = document.createElement('div');
+  heading.className = 'fw-semibold';
+  heading.textContent = title;
+  alert.appendChild(heading);
+
+  if (message) {
+    const details = document.createElement('div');
+    details.className = 'small text-break';
+    details.textContent = message;
+    alert.appendChild(details);
+  }
+
+  transactionResult.replaceChildren(alert);
+}
+
+async function setEntryMode(mode) {
+  const isTransaction = mode === 'transaction';
+
+  if (isTransaction && isScanning) {
+    await stopScanner();
+  }
+
+  receiptPanel.classList.toggle('d-none', isTransaction);
+  transactionPanel.classList.toggle('d-none', !isTransaction);
+  receiptModeBtn.classList.toggle('active', !isTransaction);
+  transactionModeBtn.classList.toggle('active', isTransaction);
+  receiptModeBtn.setAttribute('aria-pressed', String(!isTransaction));
+  transactionModeBtn.setAttribute('aria-pressed', String(isTransaction));
+}
+
+receiptModeBtn.addEventListener('click', () => setEntryMode('receipt'));
+transactionModeBtn.addEventListener('click', () => setEntryMode('transaction'));
+transactionNowBtn.addEventListener('click', setTransactionDateNow);
+
+transactionForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  if (!authToken) {
+    transactionResult.innerHTML = '<div class="alert alert-warning mt-3 mb-0">Для создания транзакции необходимо войти в аккаунт.</div>';
+    return;
+  }
+
+  if (!transactionForm.reportValidity()) return;
+
+  const params = new URLSearchParams({
+    occurred_at: transactionDate.value,
+    total: transactionTotal.value,
+    type: transactionType.value
+  });
+
+  if (transactionNote.value.trim()) {
+    params.set('note', transactionNote.value.trim());
+  }
+
+  transactionSubmitBtn.disabled = true;
+  transactionResult.innerHTML = LOADING_TEMPLATE;
+
+  try {
+    const response = await fetch(`./transactions/?${params.toString()}`, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', ...getAuthHeaders() }
+    });
+
+    if (!response.ok) {
+      const responseText = await response.text();
+      let message = responseText || `HTTP error! status: ${response.status}`;
+
+      try {
+        const errorData = JSON.parse(responseText);
+        if (typeof errorData.detail === 'string') {
+          message = errorData.detail;
+        } else if (Array.isArray(errorData.detail)) {
+          message = errorData.detail.map(error => error.msg).join('; ');
+        }
+      } catch { /* Response is not JSON */ }
+
+      throw new Error(message);
+    }
+
+    const data = await response.json();
+    showTransactionMessage('success', 'Транзакция успешно добавлена', data.id);
+    transactionForm.reset();
+    transactionType.value = 'outcome';
+  } catch (error) {
+    showTransactionMessage('danger', 'Не удалось добавить транзакцию', error.message);
+  } finally {
+    transactionSubmitBtn.disabled = false;
+  }
+});
