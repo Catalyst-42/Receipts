@@ -45,10 +45,11 @@ async def get_transaction_by_id(
 )
 async def delete_transaction_by_id(
     request: Annotated[TransactionId, Path()],
+    user: User = Depends(get_user),
     transactions_service: TransactionsService = Depends(get_transactions_service),
 ) -> Transaction:
     """Deletes and returns transaction by its unique id"""
-    return await transactions_service.delete(request.transaction_id)
+    return await transactions_service.delete(user, request.transaction_id)
 
 
 @router.post(

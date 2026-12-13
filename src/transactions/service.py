@@ -1,6 +1,5 @@
 from decimal import Decimal
 from datetime import datetime
-from unittest import result
 
 from fastapi import HTTPException, status
 from fastapi_pagination import Page
@@ -13,6 +12,7 @@ from src.transactions.dao import TransactionsDao
 from src.transactions.enums import TransactionType
 from src.transactions.filters import TransactionsFilters
 from src.transactions.schemas import Transaction, TransactionsStats
+from src.users.schemas import User
 
 
 class TransactionsService:
@@ -60,13 +60,19 @@ class TransactionsService:
         return Transaction.model_validate(result)
 
     @transactional
-    async def delete(self, transaction_id: UUID7) -> Transaction:
+    async def delete(self, user: User, transaction_id: UUID7) -> Transaction:
         result = await self.transactions_dao.get_by_id(transaction_id)
 
         if not result:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Transaction with id {transaction_id} was not found",
+            )
+
+        if result.owner_id != user.id and not user.is_admin:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You have not rights to delete this record",
             )
 
         result = await self.transactions_dao.delete(result)

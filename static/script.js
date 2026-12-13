@@ -655,23 +655,73 @@ function setTransactionDateNow() {
   transactionDate.value = localDate.toISOString().slice(0, 16);
 }
 
-function showTransactionMessage(type, title, message = '') {
-  const alert = document.createElement('div');
-  alert.className = `alert alert-${type} mt-3 mb-0`;
+function showTransactionError(title, message = '') {
+  const card = document.createElement('div');
+  card.className = 'card bg-dark text-white mt-3';
 
-  const heading = document.createElement('div');
-  heading.className = 'fw-semibold';
+  const body = document.createElement('div');
+  body.className = 'card-body p-3';
+
+  const heading = document.createElement('h6');
+  heading.className = 'card-title mb-2 text-danger';
   heading.textContent = title;
-  alert.appendChild(heading);
+  body.appendChild(heading);
 
   if (message) {
     const details = document.createElement('div');
-    details.className = 'small text-break';
+    details.className = 'text-danger text-break';
     details.textContent = message;
-    alert.appendChild(details);
+    body.appendChild(details);
   }
 
-  transactionResult.replaceChildren(alert);
+  card.appendChild(body);
+  transactionResult.replaceChildren(card);
+}
+
+function showCreatedTransaction(transaction) {
+  const card = document.createElement('div');
+  card.className = 'card bg-dark text-white mt-3';
+
+  const body = document.createElement('div');
+  body.className = 'card-body p-3';
+
+  const heading = document.createElement('h6');
+  heading.className = 'card-title mb-2';
+  heading.textContent = 'Транзакция';
+  body.appendChild(heading);
+
+  const fields = [
+    ['bi-hash', 'ID', transaction.id],
+    ['bi-calendar-event', 'Дата и время', transaction.occurred_at],
+    ['bi-cash-coin', 'Сумма', `${transaction.total} ₽`],
+    ['bi-arrow-left-right', 'Тип операции', transaction.type === 'income' ? 'Приход' : 'Расход'],
+    ['bi-card-text', 'Заметка', transaction.note]
+  ];
+
+  fields.forEach(([icon, label, value]) => {
+    if (value === undefined || value === null || value === '') return;
+
+    const line = document.createElement('div');
+    line.className = 'text-break';
+
+    const symbol = document.createElement('i');
+    symbol.className = `bi ${icon} text-secondary me-1`;
+    line.appendChild(symbol);
+
+    const name = document.createElement('span');
+    name.className = 'text-secondary';
+    name.textContent = `${label}: `;
+    line.appendChild(name);
+
+    const content = document.createElement('span');
+    content.textContent = value;
+    line.appendChild(content);
+
+    body.appendChild(line);
+  });
+
+  card.appendChild(body);
+  transactionResult.replaceChildren(card);
 }
 
 async function setEntryMode(mode) {
@@ -697,7 +747,7 @@ transactionForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   if (!authToken) {
-    transactionResult.innerHTML = '<div class="alert alert-warning mt-3 mb-0">Для создания транзакции необходимо войти в аккаунт.</div>';
+    showTransactionError('Для создания транзакции необходимо войти в аккаунт.');
     return;
   }
 
@@ -739,11 +789,11 @@ transactionForm.addEventListener('submit', async (event) => {
     }
 
     const data = await response.json();
-    showTransactionMessage('success', 'Транзакция успешно добавлена', data.id);
+    showCreatedTransaction(data);
     transactionForm.reset();
     transactionType.value = 'outcome';
   } catch (error) {
-    showTransactionMessage('danger', 'Не удалось добавить транзакцию', error.message);
+    showTransactionError('Не удалось добавить транзакцию', error.message);
   } finally {
     transactionSubmitBtn.disabled = false;
   }

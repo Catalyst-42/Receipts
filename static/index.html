@@ -92,7 +92,7 @@
             <form id="transactionForm">
               <div class="input-group mb-3">
                 <input type="datetime-local" class="form-control" id="transactionDate" required>
-                <button class="btn btn-outline-secondary" type="button" id="transactionNowBtn" title="Установить текущую дату и время" aria-label="Установить текущую дату и время">
+                <button class="btn btn-primary" type="button" id="transactionNowBtn" title="Установить текущую дату и время" aria-label="Установить текущую дату и время">
                   <i class="bi bi-clock"></i>
                 </button>
               </div>
@@ -101,7 +101,7 @@
                 <option value="income">Приход</option>
                 <option value="outcome" selected>Расход</option>
               </select>
-              <textarea class="form-control mb-3 transaction-note" id="transactionNote" placeholder="Заметка (необязательно)" rows="4"></textarea>
+              <textarea class="form-control mb-3 transaction-note" id="transactionNote" placeholder="Заметка" rows="4"></textarea>
               <button class="btn btn-primary w-100" type="submit" id="transactionSubmitBtn">
                 Добавить транзакцию
               </button>
